@@ -21,6 +21,10 @@ abstract class AbstractAudioPreview extends ProviderV2
     // Skips checks for ffmpeg and imagemagick. Should only be set if you are sure you have everything installed and working
     private bool $skipChecks = false;
 
+    // Max height and width from settings override
+    private int $maxHeight = 0;
+    private int $maxWidth = 0;
+
     protected FfmpegCapability $ffmpegCapability;
     protected SystemInformationService $systemInformationService;
     protected ImagemagickConverter $imConverter;
@@ -30,7 +34,10 @@ abstract class AbstractAudioPreview extends ProviderV2
     {
         $this->logger = $logger;
         $this->config = $config;
+
         $this->skipChecks = $config->getAppValueBool('skip_checks');
+        $this->maxHeight = $config->getAppValueInt('max_height');
+        $this->maxWidth = $config->getAppValueInt('max_width');
 
         $this->systemInformationService = new SystemInformationService($this->skipChecks);
         $this->ffmpegCapability = $this->systemInformationService->getFfmpegCapability();
@@ -48,6 +55,10 @@ abstract class AbstractAudioPreview extends ProviderV2
 
     public function getThumbnail(File $file, int $maxX, int $maxY): ?IImage
     {
+        // Override sizes if set. 0 means use nextcloud default value
+        $maxX = $this->maxWidth > 0 ? $this->maxWidth : $maxX;
+        $maxY = $this->maxHeight > 0 ? $this->maxHeight : $maxY;
+
         $absPath = $this->getLocalFile($file);
         $extension = '.jpg'; // This is fixed by design. ffmpeg seems to only support jpg for images in my testing
         $tmpFilePathNoExt = '/tmp/' . md5($file->getId() . time());

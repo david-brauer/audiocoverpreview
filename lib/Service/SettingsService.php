@@ -26,6 +26,10 @@ class SettingsService
                 'allowedValues' => [true, false],
                 'selectedValue' => $settings['skipChecks']
             ],
+            'sizes' => [
+                'height' => $settings['maxHeight'],
+                'width' => $settings['maxWidth']
+            ]
         ];
     }
 
@@ -37,9 +41,14 @@ class SettingsService
         }
 
         $skipChecks = $this->config->getAppValueBool('skip_checks');
+        $maxHeight = $this->config->getAppValueInt('max_height');
+        $maxWidth = $this->config->getAppValueInt('max_width');
+
         return [
             'imageFormat' => $imageFormatSetting,
-            'skipChecks' => $skipChecks
+            'skipChecks' => $skipChecks,
+            'maxHeight' => $maxHeight,
+            'maxWidth' => $maxWidth
         ];
     }
 }

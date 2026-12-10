@@ -28,6 +28,10 @@ code {
 	font-weight: 600;
 }
 
+a{
+	text-decoration: underline!important;
+}
+
 .notecard-warning {
 	--note-card-icon-size: 20px;
 	--note-card-padding: 8px;
@@ -103,7 +107,6 @@ code {
 	top: 0;
 }
 .toast {
-	border-left: 3px solid #c90000;
 	min-width: 200px;
 	background-color: #ffffff;
 	color: #222222;
@@ -115,6 +118,10 @@ code {
 	min-height: 48px;
 	pointer-events: auto;
 	margin-bottom: 10px;
+}
+
+.toast.error {
+	border-left: 3px solid #c90000;
 }
 .close-button {
 	padding-left: 8px!important;

@@ -5,13 +5,22 @@
     let changeFormatUrl = OC.generateUrl('apps/audiocoverpreview/changeFormat');
     let changeSkipCheckUrl = OC.generateUrl('apps/audiocoverpreview/changeSkipCheck');
     let getCapabilitiesUrl = OC.generateUrl('apps/audiocoverpreview/getCapabilities');
+    let deletePreviewsUrl = OC.generateUrl('apps/audiocoverpreview/deleteAudioPreviews');
+    let updateHeightUrl = OC.generateUrl('apps/audiocoverpreview/updateHeight');
+    let updateWidthUrl = OC.generateUrl('apps/audiocoverpreview/updateWidth');
+
     let systemCapabilities;
     let imageFormatSelect;
     let skipSettingsCehck;
+    
     document.addEventListener('DOMContentLoaded', function () {
 
         imageFormatSelect = document.getElementById('settingFormats');
         skipSettingsCehck = document.getElementById('skipChecks');
+        deleteAudioPreviewsButton = document.getElementById('deleteAudioPreviews');
+        heightInput = document.getElementById('heightOverride');
+        widthInput = document.getElementById('widthOverride');
+
 
         ajaxRequest(getCapabilitiesUrl, 'GET', initSystemCapabilities);
 
@@ -24,11 +33,43 @@
 
         skipSettingsCehck.addEventListener('change', function () {
             skipSettingsCehck.disabled = true;
-            changeCheckboxSvg(skipSettingsCehck,skipSettingsCehck.checked)
+            changeCheckboxSvg(skipSettingsCehck, skipSettingsCehck.checked)
             let payload = { 'value': skipSettingsCehck.checked };
             ajaxRequest(changeSkipCheckUrl, 'POST', changeSkipChecks, true, payload);
+        });
+
+        deleteAudioPreviewsButton.addEventListener('click', function () {
+            deletePreviewsUrl.disabled = true;
+            ajaxRequest(deletePreviewsUrl, 'POST', deleteAudioPreviews, true);
+        });
+        heightInput.addEventListener('focusout', function () {
+            if (isNaN(heightInput.value)) {
+                createToastMessage("The value must be numeric", 10000, true);
+                return;
+            }
+            heightInput.disabled = true;
+
+            let payload = {
+                'height': heightInput.value,
+            };
+            ajaxRequest(updateHeightUrl, 'POST', updateHeight, true, payload)
 
         });
+
+        widthInput.addEventListener('focusout', function () {
+            if (isNaN(widthInput.value)) {
+                createToastMessage("The value must be numeric", 10000, true);
+                return;
+            }
+            widthInput.disabled = true;
+
+            let payload = {
+                'width': widthInput.value,
+            };
+            ajaxRequest(updateWidthUrl, 'POST', updateWidth, true, payload)
+
+        });
+
     });
 
 
@@ -72,7 +113,8 @@
 
         let responseText = getResponseJson(this);
         if (responseText === null) {
-            //TODO: handle error
+            createToastMessage('Fetching the current settings failed.', true);
+            return;
         }
         for (let i = 0; i < responseText.imageFormat.allowedValues.length; i++) {
             let value = responseText.imageFormat.allowedValues[i];
@@ -90,7 +132,12 @@
 
         if (responseText.skipChecks.selectedValue) {
             skipSettingsCehck.checked = true;
-            changeCheckboxSvg(skipSettingsCehck,true)
+            changeCheckboxSvg(skipSettingsCehck, true)
+        }
+
+        if (responseText.sizes) {
+            heightInput.value = responseText.sizes.height;
+            widthInput.value = responseText.sizes.width;
 
         }
     };
@@ -102,7 +149,7 @@
 
         let responseText = getResponseJson(this);
         if (responseText === null) {
-            createToastMessage("Something went wrong updating the value", 10000);
+            createToastMessage("Something went wrong updating the value", 10000, true);
             imageFormatSelect.value = imageFormatSelect.dataset.value;
             imageFormatSelect.disabled = false;
             return;
@@ -119,13 +166,64 @@
 
         let responseText = getResponseJson(this);
         if (responseText === null) {
-            createToastMessage("Something went wrong updating the value", 10000);
+            createToastMessage("Something went wrong updating the value", 10000, true);
             skipSettingsCehck.checked = !skipSettingsCehck.checked;
-            changeCheckboxSvg(skipSettingsCehck,!skipSettingsCehck.checked)
+            changeCheckboxSvg(skipSettingsCehck, !skipSettingsCehck.checked)
             skipSettingsCehck.disabled = false;
             return;
         }
         skipSettingsCehck.disabled = false;
+    }
+
+    function deleteAudioPreviews() {
+        if (this.readyState !== 4) {
+            return;
+        }
+
+        let responseText = getResponseJson(this);
+        if (responseText === null) {
+            createToastMessage("Something went wrong queueing the job", 10000, true);
+            deleteAudioPreviewsButton.disabled = false;
+            return;
+        }
+        if (responseText['success'] === false) {
+            createToastMessage("Queueing background job failed with error: " + responseText['error'], 10000, true);
+            deleteAudioPreviewsButton.disabled = false;
+            return;
+
+        }
+        createToastMessage("The background job was queued", 10000);
+        deleteAudioPreviewsButton.disabled = false;
+    }
+
+    function updateHeight() {
+        if (this.readyState !== 4) {
+            return;
+        }
+
+        let responseText = getResponseJson(this);
+        if (responseText === null || responseText.success === false) {
+            createToastMessage("Something went wrong updating the value", 10000, true);
+            heightInput.disabled = false;
+            return;
+        }
+        createToastMessage("The new height was saved", 10000, false);
+        heightInput.disabled = false;
+    }
+
+    function updateWidth() {
+        if (this.readyState !== 4) {
+            return;
+        }
+
+        let responseText = getResponseJson(this);
+        if (responseText === null || responseText.success === false) {
+            createToastMessage("Something went wrong updating the value", 10000, true);
+            widthInput.disabled = false;
+            return;
+        }
+        createToastMessage("The new height was saved", 10000, false);
+        widthInput.disabled = false;
     }
 
 
@@ -233,10 +331,13 @@
     }
 
     // Toast
-    function createToastMessage(message, timeout) {
+    function createToastMessage(message, timeout, error = false) {
         let toastContainer = document.querySelector("div[data-toast-container]");
         let toast = document.createElement('div');
         toast.classList.add('toast');
+        if (error === true) {
+            toast.classList.add('error');
+        }
 
         let toastMessage = document.createElement('span');
         toastMessage.innerText = message;

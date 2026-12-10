@@ -50,6 +50,28 @@ The setting can be set by the following command:
 occ config:app:set --value=<true|false> audiocoverpreview skip_checks
 ```
 
+## Experimental Settings
+With release 0.15.0 the app supporteds some experimental settings.
+These settings are still being tested. You may run into unexpected errors. The settings might be moved into the other section once they are
+considered "safe to use".
+
+Removing existing audio previews. A new functionality has been added which will let you remove the preview files for audio formats supported by the app. This is can done with the button in the settings section which uses a background job and executes on the next cronjob.
+Alternatively there is also the following command. You can add verbosity flags (-v|-vv|-vvv) for more output.
+
+```
+occ audiocoverpreview:cleanup-previews
+```
+
+Another setting is available now to override the preview sizes set by the nextcloud config.php for audio previews. The main purpose is to save on preview file size since nextcloud by default does not ship a viewer for the audiocovers making big previews a bit unnecessary. 0 is the defalt which
+will not override the config.php
+The height and width can be set in the admin section or using the following occ command (change yourValue to the desired size):
+
+```
+occ config:app:set --value=yourValue audiocoverpreview max_height
+occ config:app:set --value=yourValue audiocoverpreview max_width
+```
+
+
 ## Issues
 
 If you have a problem you can create an issue.

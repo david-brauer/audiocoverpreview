@@ -84,7 +84,7 @@ abstract class AbstractAudioPreview extends ProviderV2
             $this->imConverter->setTargetExtension($imExtension);
             if ($this->convertWithImIfPossible($tmpFilePathNoExt)) {
                 $image = $this->createImageFromPath($tmpFilePathNoExt . '.' . $imExtension, $maxX, $maxY);
-                unlink($tmpFilePath);
+                $this->cleanupTempoarayFile($tmpFilePathNoExt, ['jpg', $imExtension]);
                 return $image;
             }
         }
@@ -95,13 +95,13 @@ abstract class AbstractAudioPreview extends ProviderV2
         // by converting it to the same format but with a fixed marker
         if ($image === null) {
             if (!$this->convertWithImIfPossible($tmpFilePathNoExt)) {
-                unlink($tmpFilePath);
+                $this->cleanupTempoarayFile($tmpFilePath, ['jpg', $imExtension]);
                 return null;
             }
             //Try again after imagemagick conversion
             $image = $this->createImageFromPath($tmpFilePathNoExt . '.' . $imExtension, $maxX, $maxY);
         }
-        unlink($tmpFilePath);
+        $this->cleanupTempoarayFile($tmpFilePathNoExt, ['jpg', $imExtension]);
         return $image;
     }
 
@@ -123,7 +123,16 @@ abstract class AbstractAudioPreview extends ProviderV2
         }
 
         $image->scaleDownToFit($maxX, $maxY);
-        unlink($tmpFilePath);
         return $image;
+    }
+
+    private function cleanupTempoarayFile(string $filePath, array $extensions): void
+    {
+        foreach ($extensions as $extension) {
+            if (file_exists($filePath . '.' . $extension)) {
+                unlink($filePath . '.' . $extension);
+            }
+        }
+
     }
 }

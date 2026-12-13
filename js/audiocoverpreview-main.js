@@ -12,7 +12,7 @@
     let systemCapabilities;
     let imageFormatSelect;
     let skipSettingsCehck;
-    
+
     document.addEventListener('DOMContentLoaded', function () {
 
         imageFormatSelect = document.getElementById('settingFormats');
@@ -86,7 +86,8 @@
         systemCapabilities = responseText;
 
         if (responseText === null) {
-            error = true;
+            createToastMessage('Error fetching capabilities',10000,true);
+            return;
         }
         showSystemStatus(error);
         if (systemCapabilities['imagemagick']['isAvailable'] === 'false') {
@@ -118,13 +119,21 @@
         }
         for (let i = 0; i < responseText.imageFormat.allowedValues.length; i++) {
             let value = responseText.imageFormat.allowedValues[i];
+            // Always allow jpg
+            if (value === 'jpg') {
+                imageFormatSelect.add(new Option(value));
+                continue;
+            }
+            // Add warnings when IM is not detected or the format is not fully supported
             if (
+                systemCapabilities['imagemagick']['isAvailable'] === false ||
                 !(value in systemCapabilities['imagemagick']['supportedFormats']) ||
                 !systemCapabilities['imagemagick']['supportedFormats'][value]['fullSupport']
             ) {
                 imageFormatSelect.add(new Option(value + ' (The format is not fully supported. It might use jpg as fallback.)'));
                 continue;
             }
+            // When fully supported add the format with no warning
             imageFormatSelect.add(new Option(value));
         }
         imageFormatSelect.value = responseText.imageFormat.selectedValue;
@@ -303,7 +312,12 @@
     }
 
     function showImagemagickFormatStatus(format, needsRead, needsWrite) {
-        let supportedFormats = systemCapabilities['imagemagick']['supportedFormats'];
+        let supportedFormats = systemCapabilities['imagemagick']['supportedFormats'] ?? '';
+
+        // Probably no IM installed at all
+        if (systemCapabilities['imagemagick']['isAvailable'] === false) {
+            return createNotecard('error', format + " not supported. Imagemagick was not found");
+        }
         // No support in installed IM
         if (!(format.toLowerCase() in supportedFormats)) {
             return createNotecard('error', format + " is not supported. This likely will not work.");

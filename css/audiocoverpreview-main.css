@@ -28,10 +28,6 @@ code {
 	font-weight: 600;
 }
 
-a{
-	text-decoration: underline!important;
-}
-
 .notecard-warning {
 	--note-card-icon-size: 20px;
 	--note-card-padding: 8px;
@@ -46,6 +42,10 @@ a{
 	gap: 8px;
 	--note-background: #FFEEC5;
 	--note-theme: #664700;
+	
+	a {
+		text-decoration: underline!important;
+	}
 }
 
 .notecard-error {
@@ -62,6 +62,10 @@ a{
 	gap: 8px;
 	--note-background: #FFE7E7;
 	--note-theme: #8A0000;
+
+	a {
+		text-decoration: underline!important;
+	}
 }
 
 .notecard-success {
@@ -78,6 +82,10 @@ a{
 	gap: 8px;
 	--note-background: #D8F3DA;
 	--note-theme: #005416;
+
+	a {
+		text-decoration: underline!important;
+	}
 }
 
 .notecard-info {
@@ -94,6 +102,10 @@ a{
 	gap: 8px;
 	--note-background: #D5F1FA;
 	--note-theme: #0066AC;
+
+	a {
+		text-decoration: underline!important;
+	}
 }
 
 .toast-container {

@@ -21,7 +21,7 @@ Currently the following formats are supported:
 
 More information is avaliable on GitHub. 
 ]]></description>
-	<version>0.15.0</version>
+	<version>0.15.1</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author homepage="http://example.com">David Brauer</author>
 	<namespace>AudioCoverPreview</namespace>
